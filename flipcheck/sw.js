@@ -1,19 +1,20 @@
 /* FlipCheck service worker — offline shell.
    Bump CACHE when you edit index.html or the app will keep serving the old one. */
-const CACHE = 'flipcheck-v1';
+const CACHE = 'flipcheck-v2';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.1/dist/iife/polyfill.js'
+  './zxing-ponyfill.js',
+  './zxing_reader.wasm'
 ];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c =>
-    // don't let one bad CDN response block the whole install
+    // one bad response shouldn't block the whole install
     Promise.all(SHELL.map(u => c.add(u).catch(() => null)))
   ));
 });

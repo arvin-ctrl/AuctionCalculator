@@ -860,26 +860,38 @@ $('btndecode').onclick=async()=>{
 
 /* ---------------- barcode scanning ---------------- */
 let detector=null, stream=null, scanning=false, torchOn=false;
+const FORMATS=['code_39','data_matrix','qr_code','code_128'];
 async function getDetector(){
   if(detector) return detector;
+  // 1. Native fast path — Chrome Android, macOS, ChromeOS. Must check code_39 explicitly:
+  //    the constructor can exist while getSupportedFormats() returns [].
   try{
     if('BarcodeDetector' in window){
       const f=await window.BarcodeDetector.getSupportedFormats();
       if(f.includes('code_39')){
-        detector=new window.BarcodeDetector({formats:['code_39','data_matrix','qr_code','code_128']});
+        detector=new window.BarcodeDetector({formats:FORMATS});
         $('d3').className='pill p-ok'; $('d3').textContent='native';
         return detector;
       }
     }
   }catch(e){}
-  // WASM fallback — works on iOS Safari, where native BarcodeDetector has never shipped
-  await new Promise((res,rej)=>{
-    const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/barcode-detector@3.2.1/dist/iife/polyfill.js';
-    s.onload=res; s.onerror=rej; document.head.appendChild(s);
-  });
-  detector=new window.BarcodeDetector({formats:['code_39','data_matrix','qr_code','code_128']});
-  $('d3').className='pill p-ok'; $('d3').textContent='wasm';
+  // 2. Self-hosted ZXing WASM. Required on iOS — Apple has never shipped BarcodeDetector
+  //    (WebKit #281848, still open). Ponyfill, not polyfill: on a device with a *partial*
+  //    native implementation the polyfill declines to install and we'd silently get the
+  //    broken native one back. Both files are served from this origin — no CDN dependency.
+  if(!window.BarcodeDetectionAPI){
+    await new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='zxing-ponyfill.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s);
+    });
+  }
+  const api=window.BarcodeDetectionAPI;
+  const overrides={ locateFile:(p,prefix)=>
+    p.endsWith('.wasm') ? new URL('zxing_reader.wasm',location.href).href : prefix+p };
+  if(api.prepareZXingModule) api.prepareZXingModule({overrides});
+  else api.setZXingModuleOverrides(overrides);
+  detector=new api.BarcodeDetector({formats:FORMATS});
+  $('d3').className='pill p-ok'; $('d3').textContent='wasm (local)';
   return detector;
 }
 $('btnscan').onclick=async()=>{
