@@ -1,6 +1,6 @@
 /* FlipCheck service worker — offline shell.
    Bump CACHE when you edit index.html or the app will keep serving the old one. */
-const CACHE = 'flipcheck-v2';
+const CACHE = 'flipcheck-v3';
 const SHELL = [
   './',
   './index.html',

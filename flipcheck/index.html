@@ -111,6 +111,19 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
   border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
 .hidden{display:none!important}
+.picker{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.picker select{margin:0}
+.picker .btn{align-self:flex-start;width:auto;padding:10px 22px;margin:0}
+.rowline{display:flex;gap:8px;align-items:center;margin-top:8px}
+.rowline select{flex:1;margin:0}
+.rm{background:#2a1f24;border:1px solid #4a2b33;color:#ff8b9a;border-radius:9px;
+  padding:9px 12px;font-size:13px;line-height:1;flex:0 0 auto}
+.tagrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.tagrow:first-child{border-top:0}
+.tagrow.red span{color:var(--bad)}
+.tagrow.amber span{color:var(--warn)}
+.empty{font-size:12px;color:var(--dim);padding:8px 0}
 </style>
 </head>
 <body>
@@ -204,43 +217,10 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
   </div>
 
   <div class="card">
-    <h3>Lot / Source</h3>
-    <div class="row">
-      <div><label>Source</label><select id="f_source">
-        <option>Copart</option><option>IAA / IAAI</option><option>Local public auction</option>
-        <option>Dealer auction</option><option>Junkyard / salvage yard</option>
-        <option>Tow yard / impound lot</option><option>Private seller</option>
-        <option>Government / municipal surplus</option>
-      </select></div>
-      <div><label>Lot / Stock #</label><input id="f_lot"></div>
-    </div>
-    <div class="row">
-      <div><label>Sale date</label><input id="f_date" type="date"></div>
-      <div><label>Location</label><input id="f_loc" placeholder="City, ST"></div>
-    </div>
-    <label>Primary damage (auction code)</label>
-    <select id="f_pdmg">
-      <option>None / Normal wear</option><option>Minor dents &amp; scratches</option><option>Front end</option>
-      <option>Rear end</option><option>Side</option><option>All over</option><option>Rollover</option>
-      <option>Undercarriage</option><option>Hail</option><option>Water / Flood</option>
-      <option>Burn — engine</option><option>Burn — interior</option><option>Burn — total</option>
-      <option>Vandalism</option><option>Mechanical</option><option>Stripped</option>
-      <option>Missing / Incomplete parts</option><option>Biohazard / Chemical</option>
-    </select>
-    <label>Secondary damage</label>
-    <input id="f_sdmg" placeholder="optional">
-    <label>Auction's stated condition</label>
-    <div class="chips" data-multi="f_runcond">
-      <div class="chip" data-v="Run &amp; Drive verified">Run &amp; Drive verified</div>
-      <div class="chip" data-v="Starts">Starts</div>
-      <div class="chip red" data-v="Engine start: NO">Won't start</div>
-      <div class="chip red" data-v="Airbags deployed">Airbags deployed</div>
-      <div class="chip amber" data-v="Enhanced vehicle (repairable)">Enhanced/repairable</div>
-      <div class="chip red" data-v="Cat converter missing">Cat missing</div>
-      <div class="chip red" data-v="Engine/trans removed">Engine or trans gone</div>
-    </div>
-    <label>Auction's estimated retail value (ERV) — reference only, usually inflated</label>
-    <input id="f_erv" inputmode="numeric" placeholder="$">
+    <h3>Purchase</h3>
+    <label>Bought for — what you actually paid</label>
+    <input id="f_bought" inputmode="numeric" placeholder="$">
+    <div class="note blue">The total that left your pocket to own this car. Every number on the Verdict tab is measured against it.</div>
   </div>
 </section>
 
@@ -250,63 +230,76 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
     <h3>Structural — check first</h3>
     <p class="sub">Any confirmed frame or rail damage on a unibody car usually ends the deal. Look for kinked rails, buckled pinch welds, and misaligned door gaps.</p>
     <label>Frame / unibody</label>
-    <div class="chips" data-single="f_frame">
-      <div class="chip on" data-v="No frame damage">Clean</div>
-      <div class="chip amber" data-v="Frame: suspect">Suspect</div>
-      <div class="chip red" data-v="Frame: CONFIRMED damage">Confirmed</div>
+    <select data-chipsel="f_frame">
+      <option value="No frame damage">Clean — no frame damage</option>
+      <option value="Frame: suspect">Suspect</option>
+      <option value="Frame: CONFIRMED damage">Confirmed damage</option>
+    </select>
+    <label>Structural repairs needed</label>
+    <div class="picker">
+      <select data-pick="struct"></select>
+      <button class="btn ghost sm" data-add="struct">+ Add</button>
     </div>
     <div id="structwrap"></div>
   </div>
 
   <div class="card">
     <h3>Body Panels</h3>
-    <p class="sub">Tap a severity for each damaged panel. Costs are parts + book labor at your rate and update the estimate live. Edit all defaults in Settings.</p>
+    <p class="sub">Pick a panel, tap Add, then set how bad it is. Costs are parts + book labor at your rate and update the estimate live. Edit all defaults in Settings.</p>
+    <div class="picker">
+      <select data-pick="panel"></select>
+      <button class="btn ghost sm" data-add="panel">+ Add</button>
+    </div>
     <div id="panelwrap"></div>
   </div>
 
   <div class="card">
     <h3>Glass, Lighting &amp; Wheels</h3>
+    <div class="picker">
+      <select data-pick="glass"></select>
+      <button class="btn ghost sm" data-add="glass">+ Add</button>
+    </div>
     <div id="glasswrap"></div>
     <label>Tire tread — worst corner</label>
-    <div class="chips" data-single="f_tires">
-      <div class="chip on" data-v="Tires 7/32+ good">7/32+ good</div>
-      <div class="chip" data-v="Tires 4-6/32 ok">4–6/32 ok</div>
-      <div class="chip amber" data-v="Tires 3/32 - need soon">3/32 soon</div>
-      <div class="chip red" data-v="Tires bald/flat - replace all">Bald / flat</div>
-    </div>
+    <select data-chipsel="f_tires">
+      <option value="Tires 7/32+ good">7/32+ — good</option>
+      <option value="Tires 4-6/32 ok">4–6/32 — ok</option>
+      <option value="Tires 3/32 - need soon">3/32 — need soon</option>
+      <option value="Tires bald/flat - replace all">Bald or flat — replace all</option>
+    </select>
   </div>
 
   <div class="card">
     <h3>Rust</h3>
     <p class="sub">Perforation on rockers or frame rails is a structural repair, not a cosmetic one. In the salt belt this is what kills otherwise-good cars.</p>
     <label>Worst level</label>
-    <div class="chips" data-single="f_rust">
-      <div class="chip on" data-v="No rust">None</div>
-      <div class="chip" data-v="Surface rust">Surface</div>
-      <div class="chip amber" data-v="Scaling rust">Scaling / flaking</div>
-      <div class="chip red" data-v="RUST PERFORATION">Holes / perforation</div>
-    </div>
+    <select data-chipsel="f_rust">
+      <option value="No rust">None</option>
+      <option value="Surface rust">Surface</option>
+      <option value="Scaling rust">Scaling / flaking</option>
+      <option value="RUST PERFORATION">Holes / perforation</option>
+    </select>
     <label>Where</label>
-    <div class="chips" data-multi="f_rustloc">
-      <div class="chip" data-v="rockers">Rockers</div><div class="chip" data-v="quarters">Quarters</div>
-      <div class="chip" data-v="wheel arches">Arches</div><div class="chip" data-v="floor pan">Floor pan</div>
-      <div class="chip" data-v="frame rails">Frame rails</div><div class="chip" data-v="subframe">Subframe</div>
-      <div class="chip" data-v="brake/fuel lines">Brake/fuel lines</div><div class="chip" data-v="strut towers">Strut towers</div>
+    <div class="picker">
+      <select data-pickmulti="f_rustloc"></select>
+      <button class="btn ghost sm" data-addmulti="f_rustloc">+ Add</button>
     </div>
+    <div id="list_f_rustloc"></div>
   </div>
 
   <div class="card">
     <h3>Interior</h3>
+    <div class="picker">
+      <select data-pick="int"></select>
+      <button class="btn ghost sm" data-add="int">+ Add</button>
+    </div>
     <div id="intwrap"></div>
     <label>Flood evidence — check under carpet and in the spare well</label>
-    <div class="chips" data-multi="f_flood">
-      <div class="chip red" data-v="Water line visible">Water line</div>
-      <div class="chip red" data-v="Silt/mud in crevices">Silt / mud</div>
-      <div class="chip red" data-v="Musty/mold odor">Musty odor</div>
-      <div class="chip red" data-v="Rust on seat rails/bolts">Rusty seat rails</div>
-      <div class="chip red" data-v="Corroded connectors">Corroded plugs</div>
-      <div class="chip" data-v="Spare well dry - clean">Spare well dry ✓</div>
+    <div class="picker">
+      <select data-pickmulti="f_flood"></select>
+      <button class="btn ghost sm" data-addmulti="f_flood">+ Add</button>
     </div>
+    <div id="list_f_flood"></div>
     <label>Photos / notes</label>
     <textarea id="f_condnotes" placeholder="What you saw. Be specific — you will not remember this at lot 47."></textarea>
   </div>
@@ -348,43 +341,30 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
 
   <div class="card">
     <h3>Drivetrain, Brakes &amp; Chassis</h3>
+    <div class="picker">
+      <select data-pick="mechx"></select>
+      <button class="btn ghost sm" data-add="mechx">+ Add</button>
+    </div>
     <div id="mechwrap"></div>
   </div>
 
   <div class="card">
     <h3>Dash Lights &amp; Codes</h3>
     <p class="sub">A lit airbag light after a deployment means modules, not just bags. A lit ABS light on a flood car means the module is toast.</p>
-    <div class="chips" data-multi="f_lights">
-      <div class="chip amber" data-v="Check engine">Check engine</div><div class="chip red" data-v="Airbag/SRS">Airbag / SRS</div>
-      <div class="chip amber" data-v="ABS">ABS</div><div class="chip amber" data-v="Traction/stability">Traction</div>
-      <div class="chip red" data-v="Oil pressure">Oil pressure</div><div class="chip red" data-v="Temperature">Temp</div>
-      <div class="chip amber" data-v="Battery/charging">Battery</div><div class="chip" data-v="TPMS">TPMS</div>
-      <div class="chip red" data-v="Transmission">Trans</div><div class="chip amber" data-v="Limp mode">Limp mode</div>
-      <div class="chip red" data-v="No dash power at all">No dash power</div>
+    <label>Warning lights on</label>
+    <div class="picker">
+      <select data-pickmulti="f_lights"></select>
+      <button class="btn ghost sm" data-addmulti="f_lights">+ Add</button>
     </div>
+    <div id="list_f_lights"></div>
     <label>OBD-II codes pulled</label>
     <input id="f_codes" placeholder="P0420, P0300, U0100 …" autocapitalize="characters">
     <label>Emissions / inspection needed to retail it in your state?</label>
-    <div class="chips" data-single="f_emis">
-      <div class="chip" data-v="No inspection required">Not required</div>
-      <div class="chip on" data-v="Inspection required">Required</div>
-      <div class="chip red" data-v="Will fail inspection">Will fail as-is</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>High-Ticket Items Present?</h3>
-    <p class="sub">These get stolen or stripped before the car reaches the lot. Verify by eye, not by listing.</p>
-    <div class="chips" data-multi="f_missing">
-      <div class="chip red" data-v="Catalytic converter MISSING">Cat converter gone</div>
-      <div class="chip red" data-v="Battery missing">Battery gone</div>
-      <div class="chip red" data-v="Wheels/tires missing">Wheels gone</div>
-      <div class="chip red" data-v="Airbags missing (not deployed)">Airbags cut out</div>
-      <div class="chip red" data-v="Radio/infotainment missing">Head unit gone</div>
-      <div class="chip red" data-v="Engine harness cut">Harness cut</div>
-      <div class="chip red" data-v="ECU missing">ECU gone</div>
-      <div class="chip red" data-v="Hybrid/EV battery degraded or missing">HV battery bad/gone</div>
-    </div>
+    <select data-chipsel="f_emis">
+      <option value="Inspection required">Required</option>
+      <option value="No inspection required">Not required</option>
+      <option value="Will fail inspection">Will fail as-is</option>
+    </select>
     <label>Mechanical notes</label>
     <textarea id="f_mechnotes"></textarea>
   </div>
@@ -408,63 +388,15 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
     <div class="note">Comps must match <b>your</b> title status. A clean-title comp is worthless when you're pricing a rebuilt car. Rule of thumb: rebuilt sells for 60–80% of clean (KBB's own published guidance is a 20–40% deduction); Edmunds says a salvage brand can cut value up to 50%.</div>
   </div>
 
-  <div class="card">
-    <h3>Recon Costs</h3>
-    <p class="sub">Parts and labor auto-fill from your damage selections. Override anything.</p>
-    <div class="kv"><span>Parts (from damage tab)</span><b id="c_parts">$0</b></div>
-    <div class="kv"><span>Labor (<span id="c_hrs">0</span> hrs @ <span id="c_rate">$0</span>)</span><b id="c_labor">$0</b></div>
-    <div class="row">
-      <div><label>Paint &amp; body (extra)</label><input id="f_paint" inputmode="numeric" value="0"></div>
-      <div><label>Tires</label><input id="f_tirecost" inputmode="numeric" value="0"></div>
-    </div>
-    <div class="row">
-      <div><label>Mechanical / engine</label><input id="f_mechcost" inputmode="numeric" value="0"></div>
-      <div><label>Detail &amp; recon</label><input id="f_detail" inputmode="numeric" value="150"></div>
-    </div>
-    <div class="row">
-      <div><label>Other parts / misc</label><input id="f_misc" inputmode="numeric" value="0"></div>
-      <div><label>Contingency %</label><input id="f_conting" inputmode="numeric" value="20"></div>
-    </div>
-    <div class="note">The contingency is not padding. Every flipper who lost money on a car skipped it. 20% minimum on anything you couldn't start; 30% on flood or fire.</div>
-  </div>
-
-  <div class="card">
-    <h3>Acquisition Fees</h3>
-    <p class="sub">These scale with your bid, so they're solved into the max-bid math — not just subtracted.</p>
-    <div class="row">
-      <div><label>Buyer premium %</label><input id="f_bp" inputmode="numeric" value="10"></div>
-      <div><label>Sales tax % (0 if resale cert)</label><input id="f_tax" inputmode="numeric" value="0"></div>
-    </div>
-    <div class="row">
-      <div><label>Flat auction fees (gate, doc, internet, environmental)</label><input id="f_flatfee" inputmode="numeric" value="180"></div>
-      <div><label>Transport / towing</label><input id="f_transport" inputmode="numeric" value="250"></div>
-    </div>
-    <div class="row">
-      <div><label>Title, reg, temp tag</label><input id="f_titlefee" inputmode="numeric" value="120"></div>
-      <div><label>Broker fee (if not licensed)</label><input id="f_broker" inputmode="numeric" value="0"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Selling &amp; Holding</h3>
-    <div class="row">
-      <div><label>Listing / marketplace fees</label><input id="f_sellfee" inputmode="numeric" value="0"></div>
-      <div><label>Days to sell (est.)</label><input id="f_days" inputmode="numeric" value="30"></div>
-    </div>
-    <div class="row">
-      <div><label>Holding cost / day (storage, insurance, capital)</label><input id="f_hold" inputmode="numeric" value="4"></div>
-      <div><label>Target profit $</label><input id="f_target" inputmode="numeric" value="1500"></div>
-    </div>
-  </div>
 </section>
 
 <!-- ============ 5 VERDICT ============ -->
 <section id="verdict">
   <div class="card">
     <div class="big">
-      <div class="lbl">Maximum bid — retail flip</div>
-      <div class="num" id="v_max" style="color:var(--gold)">$0</div>
-      <div style="font-size:12px;color:var(--dim)">all-in cost at this bid: <b id="v_allin">$0</b></div>
+      <div class="lbl">Profit on this car</div>
+      <div class="num" id="v_profit" style="color:var(--gold)">$0</div>
+      <div style="font-size:12px;color:var(--dim)">all-in cost: <b id="v_allin">$0</b> · ROI <b id="v_roi">0%</b></div>
     </div>
     <div class="verdict v-walk" id="v_verdict">ENTER A SALE PRICE</div>
     <div class="note" id="v_reason"></div>
@@ -473,39 +405,12 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
   <div class="card">
     <h3>The Math</h3>
     <div class="kv"><span>Realistic sale price</span><b id="m_sale">$0</b></div>
-    <div class="kv"><span>− Selling fees</span><b id="m_sellfee">$0</b></div>
-    <div class="kv"><span>− Holding (<span id="m_days">0</span> days)</span><b id="m_hold">$0</b></div>
-    <div class="kv"><span>− Recon incl. contingency</span><b id="m_recon">$0</b></div>
-    <div class="kv"><span>− Transport / title / broker</span><b id="m_fixed">$0</b></div>
-    <div class="kv"><span>− Target profit</span><b id="m_target">$0</b></div>
-    <div class="kv"><span><b>= Budget for bid + auction fees</b></span><b id="m_budget">$0</b></div>
-    <div class="kv"><span>− Flat auction fees</span><b id="m_flat">$0</b></div>
-    <div class="kv"><span>÷ (1 + premium% + tax%)</span><b id="m_div">1.00</b></div>
+    <div class="kv"><span>− Bought for</span><b id="m_bought">$0</b></div>
+    <div class="kv"><span>− Parts</span><b id="m_parts">$0</b></div>
+    <div class="kv"><span>− Labor (<span id="m_hrs">0</span> hrs @ <span id="m_rate">$0</span>)</span><b id="m_labor">$0</b></div>
+    <div class="kv"><span>− Paint &amp; materials (<span id="m_panels">0</span> panels)</span><b id="m_paint">$0</b></div>
     <div class="kv" style="border-top:2px solid var(--accent);padding-top:9px">
-      <span><b>MAX BID</b></span><b id="m_max" style="color:var(--gold)">$0</b></div>
-  </div>
-
-  <div class="card">
-    <h3>Profit If You Bid…</h3>
-    <p class="sub">Know your walk-away number before the hammer, not during.</p>
-    <table><thead><tr><th>Bid</th><th>All-in</th><th>Profit</th><th>ROI</th></tr></thead>
-    <tbody id="senstbl"></tbody></table>
-  </div>
-
-  <div class="card">
-    <h3>Three Exits — Which Is Actually Best?</h3>
-    <p class="sub">Most flippers only price the retail flip. On a rough car the parts or scrap exit often beats it, and knowing that raises your safe bid.</p>
-    <div class="row">
-      <div><label>Parts-out gross (your estimate)</label><input id="f_partsout" inputmode="numeric" value="0"></div>
-      <div><label>Hours to part out</label><input id="f_partshrs" inputmode="numeric" value="0"></div>
-    </div>
-    <div class="row">
-      <div><label>Scrap price $/ton</label><input id="f_scrapton" inputmode="numeric" value="165"></div>
-      <div><label>Cat converter value $</label><input id="f_catval" inputmode="numeric" value="0"></div>
-    </div>
-    <table style="margin-top:12px"><thead><tr><th>Exit</th><th>Net to you</th><th>Max bid</th></tr></thead>
-    <tbody id="exittbl"></tbody></table>
-    <div class="note">Scrap default is $165/ton — the July 2026 national midpoint for a complete junk car delivered to a yard ($120–$225 range per iScrapApp yard submissions). Call your local yard; it moves weekly and towing comes out of it.</div>
+      <span><b>= PROFIT</b></span><b id="m_profit" style="color:var(--gold)">$0</b></div>
   </div>
 
   <div class="card">
@@ -592,8 +497,8 @@ tr.hl td{background:#3fa9f51a;font-weight:700}
 </main>
 
 <footer><div class="fbar">
-  <div><div class="l">Recon</div><div class="v" id="f_recon">$0</div></div>
-  <div><div class="l">Max bid</div><div class="v" id="f_maxbid" style="color:var(--gold)">$0</div></div>
+  <div><div class="l">Repairs</div><div class="v" id="f_recon">$0</div></div>
+  <div><div class="l">Profit</div><div class="v" id="f_maxbid" style="color:var(--gold)">$0</div></div>
   <div><div class="l">Verdict</div><div class="v" id="f_verd" style="font-size:14px">—</div></div>
 </div></footer>
 
@@ -710,36 +615,110 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   window.scrollTo(0,0);
 });
 
-/* ---------------- build damage UIs ---------------- */
-function dmgRow(key,c){
-  const d=document.createElement('div'); d.className='dmg';
-  const labor=(c.h*num('s_rate'))||0;
-  d.innerHTML=`<div class="nm"><span>${c.l}</span>
-    <span class="cost" data-cost="${key}">$${Math.round(c.p+labor)}</span></div>
-    <div class="chips sev" data-dmg="${key}">${sevSet(c.g).map(s=>
-      `<div class="chip${s.k==='ok'?' on':''}${s.m>=1?' red':(s.m>=.5?' amber':'')}" data-sev="${s.k}">${s.l}</div>`).join('')}</div>`;
-  return d;
-}
-function buildGroup(el,src,grp){
-  el.innerHTML='';
-  Object.entries(src).filter(([,c])=>c.g===grp).forEach(([k,c])=>el.appendChild(dmgRow(k,c)));
-}
-function renderDamage(){
-  buildGroup($('panelwrap'),COSTS,'panel');
-  buildGroup($('glasswrap'),COSTS,'glass');
-  buildGroup($('mechwrap'),COSTS,'mechx');
-  buildGroup($('intwrap'),COSTS,'int');
-  buildGroup($('structwrap'),STRUCT,'struct');
-  document.querySelectorAll('[data-dmg]').forEach(g=>{
-    g.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
-      g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-      ch.classList.add('on');
-      DMG[g.dataset.dmg]=ch.dataset.sev;
-      calc();
-    });
+/* ---------------- damage pickers ----------------
+   One dropdown per section + an Add button. Adding an item IS the damage record,
+   so the 'ok' severity is never offered — removing the row is how you say "fine". */
+const GROUP_PH = {
+  panel:'Choose a panel…', glass:'Choose glass, lighting or wheels…',
+  int:'Choose an interior item…', mechx:'Choose a drivetrain, brake or chassis item…',
+  struct:'Choose a structural repair…'
+};
+const MULTI = {
+  f_rustloc:{ph:'Choose a rust location…',opts:[
+    ['rockers','Rockers'],['quarters','Quarters'],['wheel arches','Wheel arches'],
+    ['floor pan','Floor pan'],['frame rails','Frame rails','red'],['subframe','Subframe','red'],
+    ['brake/fuel lines','Brake / fuel lines','red'],['strut towers','Strut towers','red']]},
+  f_flood:{ph:'Choose flood evidence…',opts:[
+    ['Water line visible','Water line visible','red'],['Silt/mud in crevices','Silt or mud in crevices','red'],
+    ['Musty/mold odor','Musty / mold odor','red'],['Rust on seat rails/bolts','Rust on seat rails or bolts','red'],
+    ['Corroded connectors','Corroded connectors','red'],['Spare well dry - clean','Spare well dry — clean']]},
+  f_lights:{ph:'Choose a warning light…',opts:[
+    ['Check engine','Check engine','amber'],['Airbag/SRS','Airbag / SRS','red'],['ABS','ABS','amber'],
+    ['Traction/stability','Traction / stability','amber'],['Oil pressure','Oil pressure','red'],
+    ['Temperature','Temperature','red'],['Battery/charging','Battery / charging','amber'],['TPMS','TPMS'],
+    ['Transmission','Transmission','red'],['Limp mode','Limp mode','amber'],
+    ['No dash power at all','No dash power at all','red']]}
+};
+const WRAPS = [['panelwrap','panel'],['glasswrap','glass'],['mechwrap','mechx'],
+               ['intwrap','int'],['structwrap','struct']];
+const srcFor = g => g==='struct' ? STRUCT : COSTS;
+const defaultSev = g => { const set=sevSet(g).filter(x=>x.k!=='ok');
+                          return (set.find(x=>x.m===1)||set[0]).k; };
+
+function fillPickers(){
+  document.querySelectorAll('[data-pick]').forEach(sel=>{
+    const g=sel.dataset.pick, src=srcFor(g);
+    sel.innerHTML=`<option value="">${GROUP_PH[g]||'Choose…'}</option>`+
+      Object.entries(src).filter(([k,c])=>c.g===g&&!DMG[k])
+        .map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
+  });
+  document.querySelectorAll('[data-pickmulti]').forEach(sel=>{
+    const n=sel.dataset.pickmulti, cur=CHIPS[n]||[];
+    sel.innerHTML=`<option value="">${MULTI[n].ph}</option>`+
+      MULTI[n].opts.filter(o=>!cur.includes(o[0]))
+        .map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   });
 }
-/* generic chip groups */
+function renderGroup(id,g){
+  const el=$(id); if(!el) return;
+  const src=srcFor(g), rate=num('s_rate');
+  const keys=Object.keys(DMG).filter(k=>src[k]&&src[k].g===g);
+  el.innerHTML = keys.length ? '' : '<div class="empty">Nothing added.</div>';
+  keys.forEach(k=>{
+    const c=src[k], d=document.createElement('div'); d.className='dmg';
+    d.innerHTML=`<div class="nm"><span>${c.l}</span>
+      <span class="cost hot" data-cost="${k}">$${Math.round(c.p+c.h*rate)}</span></div>
+      <div class="rowline">
+        <select data-sev="${k}">${sevSet(g).filter(x=>x.k!=='ok').map(x=>
+          `<option value="${x.k}"${DMG[k]===x.k?' selected':''}>${x.l}</option>`).join('')}</select>
+        <button class="rm" data-rm="${k}">Remove</button>
+      </div>`;
+    el.appendChild(d);
+  });
+}
+function renderMulti(){
+  Object.keys(MULTI).forEach(n=>{
+    const el=$('list_'+n); if(!el) return;
+    const cur=CHIPS[n]||[];
+    el.innerHTML = cur.length ? '' : '<div class="empty">Nothing added.</div>';
+    cur.forEach(v=>{
+      const o=MULTI[n].opts.find(x=>x[0]===v)||[v,v];
+      const d=document.createElement('div'); d.className='tagrow '+(o[2]||'');
+      d.innerHTML=`<span>${o[1]}</span><button class="rm" data-rmchip="${n}::${v}">✕</button>`;
+      el.appendChild(d);
+    });
+  });
+  document.querySelectorAll('[data-rmchip]').forEach(b=>b.onclick=()=>{
+    const [n,v]=b.dataset.rmchip.split('::');
+    CHIPS[n]=(CHIPS[n]||[]).filter(x=>x!==v); renderMulti(); fillPickers(); calc();
+  });
+}
+function renderDamage(){
+  WRAPS.forEach(([id,g])=>renderGroup(id,g));
+  renderMulti(); fillPickers();
+  document.querySelectorAll('[data-sev]').forEach(sel=>
+    sel.onchange=()=>{ DMG[sel.dataset.sev]=sel.value; calc(); });
+  document.querySelectorAll('[data-rm]').forEach(b=>
+    b.onclick=()=>{ delete DMG[b.dataset.rm]; renderDamage(); calc(); });
+}
+function wirePickers(){
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const g=b.dataset.add, sel=document.querySelector(`[data-pick="${g}"]`);
+    if(!sel||!sel.value) return;
+    DMG[sel.value]=defaultSev(g); renderDamage(); calc();
+  });
+  document.querySelectorAll('[data-addmulti]').forEach(b=>b.onclick=()=>{
+    const n=b.dataset.addmulti, sel=document.querySelector(`[data-pickmulti="${n}"]`);
+    if(!sel||!sel.value) return;
+    CHIPS[n]=[...(CHIPS[n]||[]),sel.value]; renderMulti(); fillPickers(); calc();
+  });
+  document.querySelectorAll('[data-chipsel]').forEach(sel=>{
+    const n=sel.dataset.chipsel;
+    if(CHIPS[n]===undefined) CHIPS[n]=sel.value;
+    sel.onchange=()=>{ CHIPS[n]=sel.value; calc(); };
+  });
+}
+/* generic chip groups — still used by the Engine card and the key/title chips */
 function wireChips(){
   document.querySelectorAll('[data-single]').forEach(g=>{
     const n=g.dataset.single;
@@ -773,13 +752,7 @@ function renderCostEditor(){
     const k=i.dataset.ce,f=i.dataset.f,v=parseFloat(i.value)||0;
     (COSTS[k]?COSTS[k]:STRUCT[k])[f]=v;
     localStorage.setItem('fc_costs',JSON.stringify(COSTS));
-    renderDamage(); restoreDmg(); calc();
-  });
-}
-function restoreDmg(){
-  Object.entries(DMG).forEach(([k,sev])=>{
-    const g=document.querySelector(`[data-dmg="${k}"]`); if(!g)return;
-    g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.sev===sev));
+    renderDamage(); calc();
   });
 }
 
@@ -1020,20 +993,18 @@ Crash-involved: ${ISSUES?ISSUES.crash:'?'} · Fire-involved: ${ISSUES?ISSUES.fir
 Open recalls on file: ${ISSUES?ISSUES.recalls.length:'?'}
 
 CONDITION AS INSPECTED
-Primary damage: ${$('f_pdmg').value}${$('f_sdmg').value?' / '+$('f_sdmg').value:''}
 Frame: ${CHIPS.f_frame||'?'} · Engine: ${CHIPS.f_engstate||'?'}
 Symptoms: ${(CHIPS.f_engsym||[]).join(', ')||'none noted'}
 Fluids: ${(CHIPS.f_fluids||[]).join(', ')||'not checked'}
 Dash lights: ${(CHIPS.f_lights||[]).join(', ')||'none'}
 OBD codes: ${$('f_codes').value||'none pulled'}
 Rust: ${CHIPS.f_rust||'?'} at ${(CHIPS.f_rustloc||[]).join(', ')||'n/a'}
-Missing/stripped: ${(CHIPS.f_missing||[]).join(', ')||'nothing noted'}
 Flood signs: ${(CHIPS.f_flood||[]).join(', ')||'none'}
 Damaged panels: ${Object.entries(DMG).filter(([,s])=>s!=='ok').map(([k,s])=>`${(COSTS[k]||STRUCT[k]||{}).l}=${s}`).join(', ')||'none'}
 Notes: ${$('f_condnotes').value} ${$('f_mechnotes').value}
 
 MY NUMBERS
-Est. recon: ${money(LAST.recon)} · Target sale: ${money(LAST.sale)} · Max bid calculated: ${money(LAST.max)}
+Bought for: ${money(LAST.bought)} · Est. repairs: ${money(LAST.repairs)} · Target sale: ${money(LAST.sale)} · Projected profit: ${money(LAST.profit)}
 
 ANSWER THESE, IN THIS ORDER:
 1. Given the complaint distribution above, what are the 3 most likely expensive failures on THIS specific drivetrain, and roughly what does each cost to fix? Tie each one to the complaint categories listed, or say it isn't reflected in the data.
@@ -1047,7 +1018,7 @@ ANSWER THESE, IN THIS ORDER:
 };
 
 /* ---------------- the math ---------------- */
-let LAST={recon:0,sale:0,max:0};
+let LAST={repairs:0,sale:0,bought:0,allin:0,profit:0};
 function calc(){
   const rate=num('s_rate');
   let parts=0,hrs=0,panels=0;
@@ -1058,30 +1029,20 @@ function calc(){
     parts+=c.p*m; hrs+=c.h*m;
     if(c.g==='panel'&&m>=0.35)panels++;
   });
-  // live per-row cost labels
+  // per-row cost label, scaled by the severity actually chosen
   document.querySelectorAll('[data-cost]').forEach(e=>{
     const c=all[e.dataset.cost]; if(!c)return;
-    const tot=c.p+c.h*rate; e.textContent='$'+Math.round(tot);
-    e.classList.toggle('hot',DMG[e.dataset.cost]&&DMG[e.dataset.cost]!=='ok');
+    e.textContent='$'+Math.round((c.p+c.h*rate)*sevMul(c.g,DMG[e.dataset.cost]||'ok'));
   });
-  const labor=hrs*rate;
-  const paintAuto=panels*num('s_panelpaint');
-  $('c_parts').textContent=money(parts);
-  $('c_hrs').textContent=hrs.toFixed(1);
-  $('c_rate').textContent=money(rate);
-  $('c_labor').textContent=money(labor);
-  if(!$('f_paint').dataset.touched)$('f_paint').value=Math.round(paintAuto);
+  const labor=hrs*rate, paint=panels*num('s_panelpaint');
+  const repairs=parts+labor+paint;
 
-  const base=parts+labor+num('f_paint')+num('f_tirecost')+num('f_mechcost')+num('f_detail')+num('f_misc');
-  const recon=base*(1+num('f_conting')/100);
-
-  // comps
+  // comps → realistic sale price
   const prices=COMPS.map(c=>parseFloat(c.p)).filter(n=>n>0).sort((a,b)=>a-b);
   let med=0;
   if(prices.length){ const m=Math.floor(prices.length/2);
     med=prices.length%2?prices[m]:(prices[m-1]+prices[m])/2; }
   $('f_compmed').value=med?Math.round(med):'';
-  // title haircut hint
   const t=$('f_title').value, hints={
     'Clean':0,'Salvage':45,'Rebuilt / Reconstructed':30,'Flood / Water damage':55,
     'Lemon / Manufacturer buyback':25,'Junk / Certificate of Destruction':80,
@@ -1096,70 +1057,41 @@ function calc(){
   const sale = num('f_sale') || autoSale;
   if(!$('f_sale').dataset.touched && autoSale) $('f_sale').placeholder=Math.round(autoSale);
 
-  const sellfee=num('f_sellfee'), hold=num('f_days')*num('f_hold');
-  const fixed=num('f_transport')+num('f_titlefee')+num('f_broker');
-  const budget = sale - sellfee - hold - recon - fixed - num('f_target');
-  const div = 1 + num('f_bp')/100 + num('f_tax')/100;
-  const max = Math.max(0,(budget - num('f_flatfee'))/div);
+  const bought=num('f_bought');
+  const allin=bought+repairs;
+  const profit=sale-allin;
+  const roi=allin?profit/allin*100:0;
 
-  const allin = b => b*div + num('f_flatfee') + recon + fixed + sellfee + hold;
-  const profit = b => sale - allin(b);
+  LAST={repairs,sale,bought,allin,profit};
 
-  LAST={recon,sale,max,div,fixed,sellfee,hold,allin,profit};
-
-  $('f_recon').textContent=money(recon);
-  $('f_maxbid').textContent=money(max);
-  $('v_max').textContent=money(max);
-  $('v_allin').textContent=money(allin(max));
+  $('f_recon').textContent=money(repairs);
+  $('f_maxbid').textContent=money(profit);
+  $('f_maxbid').style.color = profit>0?'var(--gold)':'var(--bad)';
+  $('v_profit').textContent=money(profit);
+  $('v_profit').style.color = profit>0?'var(--gold)':'var(--bad)';
+  $('v_allin').textContent=money(allin);
+  $('v_roi').textContent=Math.round(roi)+'%';
   $('m_sale').textContent=money(sale);
-  $('m_sellfee').textContent=money(sellfee);
-  $('m_hold').textContent=money(hold); $('m_days').textContent=num('f_days');
-  $('m_recon').textContent=money(recon);
-  $('m_fixed').textContent=money(fixed);
-  $('m_target').textContent=money(num('f_target'));
-  $('m_budget').textContent=money(budget);
-  $('m_flat').textContent=money(num('f_flatfee'));
-  $('m_div').textContent=div.toFixed(3);
-  $('m_max').textContent=money(max);
+  $('m_bought').textContent=money(bought);
+  $('m_parts').textContent=money(parts);
+  $('m_hrs').textContent=hrs.toFixed(1);
+  $('m_rate').textContent=money(rate);
+  $('m_labor').textContent=money(labor);
+  $('m_paint').textContent=money(paint);
+  $('m_panels').textContent=panels;
+  $('m_profit').textContent=money(profit);
 
   // verdict
   let cls='v-walk',txt='WALK',reason='';
-  if(!sale){txt='NEED COMPS';reason='Add at least two comps, or type a sale price, before you bid on anything.';}
-  else if(max<=0){txt='WALK';reason=`At your target profit of ${money(num('f_target'))} this car has no room — the recon and fees already exceed the resale.`;}
-  else if(max<300){txt='WALK';reason='Max bid under $300. One surprise turns this into a loss. There will be another car.';}
-  else{
-    const marg=profit(max*0.7)/sale;
-    if(marg>0.18){cls='v-bid';txt='BID';reason=`Bidding 30% under your ceiling still nets ${money(profit(max*0.7))}. That's real margin for error.`;}
-    else{cls='v-thin';txt='THIN';reason='It works only near your ceiling. Bid low, do not chase it, and expect the profit to evaporate if anything is worse than it looks.';}
-  }
+  if(!sale){txt='NEED COMPS';reason='Add at least two comps, or type a sale price, before this means anything.';}
+  else if(!bought){txt='NEED PRICE';reason='Enter what you paid on the Vehicle tab. Sale price alone is not a result.';}
+  else if(profit<=0){cls='v-walk';txt='LOSS';reason=`You are ${money(-profit)} underwater. The repairs plus what you paid already exceed what this car resells for.`;}
+  else if(roi<15){cls='v-thin';txt='THIN';reason=`${Math.round(roi)}% return. One surprise behind a panel eats all of it. Fix only what it needs and move it fast.`;}
+  else {cls='v-bid';txt='GOOD';reason=`${money(profit)} on ${money(allin)} in — a ${Math.round(roi)}% return. That is real margin for error.`;}
   $('v_verdict').className='verdict '+cls; $('v_verdict').textContent=txt;
   $('v_reason').textContent=reason;
   $('f_verd').textContent=txt;
   $('f_verd').style.color = cls==='v-bid'?'var(--good)':cls==='v-thin'?'var(--warn)':'var(--bad)';
-
-  // sensitivity
-  $('senstbl').innerHTML=[0.5,0.7,0.85,1,1.15,1.3].map(f=>{
-    const b=Math.round(max*f)||0, p=profit(b);
-    return `<tr class="${f===1?'hl':''}"><td>${money(b)}</td><td>${money(allin(b))}</td>
-      <td style="color:${p>0?'var(--good)':'var(--bad)'}">${money(p)}</td>
-      <td>${allin(b)?Math.round(p/allin(b)*100):0}%</td></tr>`;
-  }).join('');
-
-  // three exits
-  const wt=num('f_weight')||3300, tons=wt/2000;
-  const scrapNet=tons*num('f_scrapton')+num('f_catval')-num('f_transport');
-  const poGross=num('f_partsout'), poLabor=num('f_partshrs')*rate;
-  const hulk=tons*num('f_scrapton')*0.6;
-  const poNet=poGross-poLabor+hulk-num('f_transport');
-  const rows=[
-    ['Retail flip',sale-recon-fixed-sellfee-hold,max],
-    ['Part out + scrap hulk',poNet,Math.max(0,(poNet-num('f_target')-num('f_flatfee'))/div)],
-    ['Scrap whole',scrapNet,Math.max(0,(scrapNet-num('f_flatfee'))/div)]
-  ];
-  const best=Math.max(...rows.map(r=>r[2]));
-  $('exittbl').innerHTML=rows.map(r=>
-    `<tr class="${r[2]===best&&best>0?'hl':''}"><td>${r[0]}</td>
-     <td style="color:${r[1]>0?'var(--good)':'var(--bad)'}">${money(r[1])}</td><td>${money(r[2])}</td></tr>`).join('');
 
   // red flags
   const F=[];
@@ -1170,20 +1102,18 @@ function calc(){
   if((CHIPS.f_fluids||[]).some(x=>/Milky|Oil in coolant/.test(x)))add('p-no','Head gasket or worse. Price a used engine, not a gasket job, until you have compression numbers.');
   if((CHIPS.f_engsym||[]).includes('Rod knock'))add('p-no','Rod knock means the engine is done. Value it as a car with no engine.');
   if(CHIPS.f_engstate==='Seized')add('p-no','Seized engine. Parts or scrap exit only.');
-  if((CHIPS.f_runcond||[]).includes('Airbags deployed'))add('p-w','Airbags deployed — budget bags, the SRS module, clockspring, pretensioners and often the dash. Modules frequently need a dealer or a specialist reset.');
-  if((CHIPS.f_missing||[]).includes('Catalytic converter MISSING'))add('p-w','No catalytic converter. It cannot pass emissions and OEM replacements on some models are north of $2,000.');
   if(CHIPS.f_keys==='No key')add('p-w','No key. On anything with immobilizer or push-button start, budget a locksmith and possible module programming.');
   if($('f_thand').value==='No / unknown'||$('f_title').value==='No title / Missing')add('p-no','No title. In most states you cannot register or legally retail it. Bonded-title paperwork takes months.');
   if((CHIPS.f_lights||[]).includes('Airbag/SRS'))add('p-w','SRS light on. It will fail inspection in many states and it hides whether the bags have already been deployed once.');
   if($('f_odostat').value!=='Actual')add('p-w','Odometer is not certified actual. That brand follows the title forever and cuts resale hard.');
-  if(String($('f_fuel').value).match(/Electric/i)||(CHIPS.f_missing||[]).some(x=>/HV battery/.test(x)))add('p-w','EV or hybrid. The traction battery can exceed the value of the whole car and its health is not visible from the outside.');
-  if(num('f_conting')<15)add('p-w','Contingency under 15%. On an auction car that you could not test-drive, that is optimism, not a budget.');
+  if(String($('f_fuel').value).match(/Electric/i))add('p-w','EV or hybrid. The traction battery can exceed the value of the whole car and its health is not visible from the outside.');
+  if(sale&&bought&&roi>0&&roi<15)add('p-w',`Only ${Math.round(roi)}% return. There is no room here for anything you have not already found.`);
   if(prices.length<3)add('p-w',`Only ${prices.length} comp${prices.length===1?'':'s'}. Three is the minimum before the median means anything.`);
   $('flags').innerHTML=F.join('')||'<p class="sub">Nothing flagged from what you have entered. That is not the same as clean — it means you have not entered a problem yet.</p>';
 
   $('hdrveh').textContent=[$('f_year').value,$('f_make').value,$('f_model').value].filter(Boolean).join(' ')||'no vehicle';
 }
-['f_paint','f_haircut','f_sale'].forEach(id=>$(id).addEventListener('input',()=>$(id).dataset.touched=1));
+['f_haircut','f_sale'].forEach(id=>$(id).addEventListener('input',()=>$(id).dataset.touched=1));
 document.addEventListener('input',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') calc(); });
 document.addEventListener('change',calc);
 
@@ -1198,7 +1128,9 @@ function restore(o){
   Object.entries(o.f||{}).forEach(([k,v])=>{const e=$(k); if(e)e.value=v;});
   COMPS=[]; $('comps').innerHTML=''; (o.comps||[]).forEach(c=>addComp(c));
   if(!COMPS.length){addComp();addComp();addComp();}
-  restoreDmg();
+  renderDamage();
+  document.querySelectorAll('[data-chipsel]').forEach(sel=>{
+    if(CHIPS[sel.dataset.chipsel]!==undefined) sel.value=CHIPS[sel.dataset.chipsel];});
   document.querySelectorAll('[data-single]').forEach(g=>{
     const v=CHIPS[g.dataset.single];
     g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v));});
@@ -1212,7 +1144,7 @@ const store=()=>JSON.parse(localStorage.getItem('fc_saved')||'[]');
 $('btnsave').onclick=()=>{
   const s=store(); const o=snapshot();
   o.name=[o.f.f_year,o.f.f_make,o.f.f_model].filter(Boolean).join(' ')||'Unnamed';
-  o.vin=o.f.vin; o.max=LAST.max;
+  o.vin=o.f.vin; o.max=LAST.profit;
   const i=s.findIndex(x=>x.vin&&x.vin===o.vin);
   if(i>=0)s[i]=o; else s.push(o);
   localStorage.setItem('fc_saved',JSON.stringify(s));
@@ -1224,7 +1156,7 @@ function renderSaved(){
   const s=store();
   $('savedlist').innerHTML = s.length ? s.map((o,i)=>
     `<div class="saved"><div class="info"><b>${o.name}</b>
-      <span>${o.vin||'no VIN'} · max ${money(o.max)} · ${new Date(o.ts).toLocaleDateString()}</span></div>
+      <span>${o.vin||'no VIN'} · profit ${money(o.max)} · ${new Date(o.ts).toLocaleDateString()}</span></div>
       <button data-ld="${i}">Open</button><button data-del="${i}">✕</button></div>`).join('')
     : '<p class="sub">Nothing saved yet.</p>';
   $('savedlist').querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{restore(store()[+b.dataset.ld]);
@@ -1238,7 +1170,7 @@ function dl(name,txt,type){
 }
 $('btncsv').onclick=()=>{
   const s=store(); if(!s.length)return alert('Nothing saved yet.');
-  const cols=['ts','name','vin','max','f_year','f_make','f_model','f_trim','f_miles','f_title','f_source','f_lot','f_pdmg','f_sale','f_target'];
+  const cols=['ts','name','vin','max','f_year','f_make','f_model','f_trim','f_miles','f_title','f_bought','f_sale'];
   const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const rows=[cols.join(',')].concat(s.map(o=>cols.map(c=>
     esc(c==='ts'?new Date(o.ts).toISOString():(o[c]!==undefined?o[c]:o.f[c]))).join(',')));
@@ -1247,7 +1179,7 @@ $('btncsv').onclick=()=>{
 $('btnjson').onclick=()=>dl('flipcheck-backup.json',localStorage.getItem('fc_saved')||'[]','application/json');
 $('btnresetcosts').onclick=()=>{ if(!confirm('Reset all repair costs to defaults?'))return;
   COSTS=structuredClone(DEFAULT_COSTS); localStorage.removeItem('fc_costs');
-  renderCostEditor(); renderDamage(); restoreDmg(); calc(); };
+  renderCostEditor(); renderDamage(); calc(); };
 $('btntest').onclick=async()=>{
   $('btntest').innerHTML='<span class="spin"></span> testing…';
   try{ await jget('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGCM82633A004352?format=json');
@@ -1261,7 +1193,7 @@ $('btntest').onclick=async()=>{
 };
 
 /* ---------------- boot ---------------- */
-renderDamage(); renderCostEditor(); wireChips();
+renderDamage(); renderCostEditor(); wireChips(); wirePickers();
 addComp();addComp();addComp();
 renderSaved(); calc();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
